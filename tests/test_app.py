@@ -115,4 +115,11 @@ def test_footer_and_grenzen_are_present():
     at = _run()
     assert any("Diese Demo ist Teil des Portfolios von [Sebastian Hanisch](https://sebastianhanisch.net)" in c.value for c in at.caption)
     assert any("Wo die Annahmen enden" in s.value for s in at.subheader)
-    assert any("Keine Pheromon-Obergrenze" in m.value for m in at.markdown)
+    assert any("Keine einstellbaren Pheromon-Grenzen" in m.value for m in at.markdown)
+
+
+def test_sweep_button_names_run_seeds_on_one_instance_not_vehicles():
+    """Der Sweep variiert nur den Lauf-Seed auf der einen Vergleichsinstanz (aco_evaluation.run_config), nicht das Vehikel."""
+    at = _run()
+    label = next(b for b in at.button if b.key == "sweep_start").label
+    assert "Vehikel" not in label and f"{len(C.SWEEP_SEEDS)} feste Lauf-Seeds" in label

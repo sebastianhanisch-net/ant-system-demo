@@ -57,7 +57,7 @@ PRESETS = {
 }
 PRESET_HELP = {
     "Standardfall": "30 Stopps, 20 Ameisen, ρ=0,5, 80 Generationen (Standard-Seed): beste gefundene Tour 486,9 km.",
-    "Kleine Verdunstungsrate": "ρ=0,05 statt 0,5: beste Tour 497,0 km - etwas schlechter, altes Pheromon dominiert länger (siehe Regler-Experiment: über mehrere Seeds gemittelt klar am schlechtesten).",
+    "Kleine Verdunstungsrate": "ρ=0,05 statt 0,5: beste Tour 497,0 km - etwas schlechter, das gleichmäßige Start-Pheromon überdeckt die Spuren länger (siehe Regler-Experiment: im Median über 20 Läufe klar am schlechtesten).",
     "Große Verdunstungsrate": "ρ=0,95 statt 0,5: beste Tour 489,2 km - fast gleich gut wie der Standardfall (siehe Regler-Experiment: kaum schlechter als ρ=0,5 über mehrere Seeds).",
     "Kleine Instanz (Vergleich mit Brute-Force)": "8 Stopps, Brute-Force-lösbar: findet das echte Optimum exakt (255,4 km, 0,0 % Abstand) - über 20 Läufe gemittelt trifft Ant System hier fast immer das Optimum (siehe Kopfexperiment).",
 }

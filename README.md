@@ -35,8 +35,8 @@ eine vollständige Tour, danach Verdunstung + Ablage: $\tau_{ij} \leftarrow (1-\
 mit $\Delta\tau_{ij}^k = Q/L_k$. Pheromon startet bei $\tau_0=1$ (einfache Initialisierung, siehe Grenzen).
 
 **Kreuzprobe gegen `acopy`** (verbreitetes ACO-Referenzpaket - Quelltext bestätigt: identische Verdunstungs-/
-Ablage-Formel $\tau \leftarrow (1-\rho)\tau + \sum Q/L$): beide Implementierungen finden auf kleinen,
-brute-force-lösbaren Instanzen zuverlässig das exakte Optimum oder liegen sehr nahe daran. Zusätzlich Handrechnungen
+Ablage-Formel $\tau \leftarrow (1-\rho)\tau + \sum Q/L$): beide Implementierungen liegen auf einer kleinen,
+brute-force-lösbaren Testinstanz (7 Knoten) höchstens 5 % über dem Optimum. Zusätzlich Handrechnungen
 für Übergangswahrscheinlichkeit und Pheromon-Update an konstruierten Beispielen.
 
 ## Befunde (gemessen, keine Behauptungen)
@@ -44,19 +44,20 @@ für Übergangswahrscheinlichkeit und Pheromon-Update an konstruierten Beispiele
 | Frage | Befund | Test |
 |---|---|---|
 | Wie nah kommt Ant System ans echte Optimum? | Auf der kleinen Vergleichsinstanz (8 Stopps, Brute-Force-lösbar) trifft Ant System im Median über 20 Läufe (fast) exakt das Optimum. | `test_comparison_experiment_headline_claims` |
-| Wie stark hängt die Tourqualität von der Verdunstungsrate ρ ab? | Eine zu kleine Verdunstungsrate (ρ=0,05) schneidet über mehrere Seeds klar schlechter ab als der Standardwert (ρ=0,5) - großes ρ zeigt dagegen keinen klaren Nachteil bis ρ=0,95. | `test_rho_experiment_headline_claims` |
-| Wie stark hängt die Tourqualität von der Ameisenzahl ab? | Klar: bei sehr wenigen Ameisen (4) bleibt ein Abstand zum Optimum, ab etwa 10 Ameisen wird die kleine Vergleichsinstanz praktisch immer exakt gelöst. | `test_ants_sweep_headline_claims` |
-| Stimmen Übergangswahrscheinlichkeit und Pheromon-Update mit der Literatur überein? | Per Handrechnung geprüft; eigene Implementierung UND `acopy` finden auf kleinen Instanzen verlässlich (nahe) das Optimum. | `test_run_aco_and_acopy_reach_a_comparably_good_tour` |
+| Wie stark hängt die Tourqualität von der Verdunstungsrate ρ ab? | Auf der Route mit 30 Stopps, 10 Ameisen, 30 Generationen und Pheromon-Start τ0=1 (Median über 20 Läufe) schneidet eine zu kleine Verdunstungsrate (ρ=0,05) klar schlechter ab als der Standardwert (ρ=0,5); bis ρ=0,95 zeigt sich dort kein klarer Nachteil. Der Abstand bei kleinem ρ kommt vor allem vom Startwert: mit dem Start τ0 = m / L_NN (Ameisenzahl durch Länge einer Nächster-Nachbar-Tour) schrumpft er auf wenige Prozent. | `test_rho_experiment_headline_claims`, `test_small_rho_penalty_mostly_comes_from_the_start_value` |
+| Wie stark hängt die Tourqualität von der Ameisenzahl ab? | Bei knappem Budget von 8 Generationen bleibt mit 4 Ameisen ein Abstand zum Optimum; ab 10 Ameisen löst der Sweep (5 Läufe je Wert) die kleine Vergleichsinstanz exakt. | `test_ants_sweep_headline_claims` |
+| Stimmen Übergangswahrscheinlichkeit und Pheromon-Update mit den Formeln oben überein? | Per Handrechnung geprüft; eigene Implementierung und `acopy` liegen auf der kleinen Testinstanz höchstens 5 % über dem Optimum. | `test_run_aco_and_acopy_reach_a_comparably_good_tour` |
 
 ## Ehrliche Grenzen
 
-- **Keine Pheromon-Obergrenze** - ein früh gefundener, mittelmäßiger Pfad kann sich unbegrenzt verstärken, die ganze
-  Kolonie legt sich vorzeitig darauf fest (Stagnation), ohne Mechanismus, das zu erkennen oder zu korrigieren. Genau
-  das behebt der Fix-Nachfolger Max-Min Ant System (τ_min/τ_max-Schranken) - separates, bereits gebautes
-  Stück.
-- **Der erwartete Nachteil einer zu großen Verdunstungsrate zeigt sich hier nur schwach** - bis ρ=0,95 kein klarer
-  Qualitätsverlust gegenüber dem Standardwert gemessen, ehrlich so berichtet statt eine symmetrische U-Form zu
-  behaupten.
+- **Keine einstellbaren Pheromon-Grenzen** - ein früh gefundener, mittelmäßiger Pfad kann sich so stark verstärken,
+  dass die Kolonie kaum noch andere Wege probiert (Stagnation). Die Demo misst das nicht und hat keinen Mechanismus
+  dagegen. Dagegen setzt der Fix-Nachfolger Max-Min Ant System (τ_min/τ_max-Schranken) an - separates, bereits
+  gebautes Stück.
+- **Der erwartete Nachteil einer zu großen Verdunstungsrate zeigt sich hier nur schwach** - im Experiment mit
+  30 Stopps bis ρ=0,95 kein klarer Qualitätsverlust gegenüber dem Standardwert, ehrlich so berichtet statt eine
+  symmetrische U-Form zu behaupten. Im Sweep auf der 8-Stopp-Instanz (5 Läufe je Wert) ist ρ=0,95 dagegen der
+  schlechteste Wert.
 - **Einfache Pheromon-Initialisierung** ($\tau_0=1$ konstant) statt der literaturüblichen NN-Tour-basierten
   Initialisierung ($\tau_0 = m/L_{NN}$ für das Ant System mit $m$ Ameisen, Dorigo und Stützle;
   $1/(n \cdot L_{NN})$ ist die Wahl des Ant Colony System).
@@ -66,7 +67,7 @@ für Übergangswahrscheinlichkeit und Pheromon-Update an konstruierten Beispiele
 
 ## Tests
 
-60 Tests (`pytest tests/ -v`): Übergangswahrscheinlichkeit/Pheromon-Update per Handrechnung geprüft, Brute-Force-
+63 Tests (`pytest tests/ -v`): Übergangswahrscheinlichkeit/Pheromon-Update per Handrechnung geprüft, Brute-Force-
 Vergleich auf sehr kleinen Instanzen (eigene Implementierung UND `acopy` im Vergleich), Szenario-Erzeugung
 bitidentisch zu genetic-algorithm-demo/nsga2-demo geprüft, AppTest-Rauchtests (jedes Preset, Generation-Slider inkl.
 Abspielen, Permalink-Grenzen, beide Experimente + Sweep auf Abruf) und `test_claims.py` (jede Zahl aus diesem

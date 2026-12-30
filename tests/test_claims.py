@@ -9,6 +9,7 @@ engere (aber weiterhin großzügige) Bänder bekommen."""
 import numpy as np
 import pytest
 
+import aco_algorithm as A
 import aco_constants as C
 import aco_evaluation as E
 
@@ -65,6 +66,28 @@ def test_rho_experiment_headline_claims():
     assert by_rho[C.RHO_VALUES[0]]["length_median"] > by_rho[C.DEFAULT_RHO]["length_median"]
 
 
+def test_small_rho_penalty_mostly_comes_from_the_start_value():
+    """README: der Abstand bei ρ=0,05 kommt vor allem vom Start τ0=1; mit τ0 = m / L_NN bleiben wenige Prozent."""
+    inst, D = E.instance(C.DEFAULT_N, C.DEFAULT_SEED)
+    tour, rest = [0], set(range(1, D.shape[0]))
+    while rest:
+        j = min(rest, key=lambda k: D[tour[-1], k])
+        tour.append(j)
+        rest.remove(j)
+    penalty = {}
+    for name, tau0 in (("eins", C.TAU0), ("nn", C.RHO_EXPERIMENT_ANTS / A.tour_length(tour, D))):
+        median = {rho: np.median([A.run_aco(D, C.RHO_EXPERIMENT_ANTS, C.RHO_EXPERIMENT_GENS, C.DEFAULT_ALPHA, C.DEFAULT_BETA, rho, C.Q, tau0, s).best_length
+                                  for s in C.RHO_EXPERIMENT_SEEDS]) for rho in (C.RHO_VALUES[0], C.DEFAULT_RHO)}
+        penalty[name] = median[C.RHO_VALUES[0]] / median[C.DEFAULT_RHO] - 1.0
+    assert penalty["eins"] > 0.08 and 0.0 <= penalty["nn"] < 0.06
+
+
+def test_rho_sweep_on_the_small_instance_has_large_rho_worst():
+    """README: im Sweep auf der 8-Stopp-Instanz ist ρ=0,95 der schlechteste Wert."""
+    rows = E.sweep("rho")
+    assert rows[-1]["gap"] > max(r["gap"] for r in rows[:-1]) + 0.5
+
+
 def test_ants_sweep_headline_claims():
     rows = E.sweep("ants")
     assert [r["value"] for r in rows] == list(C.SWEEP_VALUES["ants"])
@@ -72,3 +95,4 @@ def test_ants_sweep_headline_claims():
         assert r["gap"] >= 0.0
     # Kernbefund: zu wenige Ameisen schaden klar erkennbar
     assert rows[0]["gap"] > rows[-1]["gap"]
+    assert all(r["gap"] < 0.5 for r in rows[1:]) and rows[0]["gap"] > 0.5     # ab 10 Ameisen (praktisch) exakt, mit 4 ein Abstand

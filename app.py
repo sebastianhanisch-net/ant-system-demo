@@ -169,7 +169,7 @@ st.markdown("---")
 st.subheader("📐 Wie stark hängt der Abstand zum Optimum von Ameisenzahl und Verdunstungsrate ab?")
 st.caption("Läuft auf der kleinen Vergleichsinstanz (8 Stopps) mit eigenem knappen Budget - beim komfortablen Kopfexperiment-Budget trifft fast jede Einstellung das Optimum.")
 sweep_param = st.selectbox("Welcher Regler soll durchgefahren werden?", list(C.SWEEP_LABELS), format_func=lambda k: C.SWEEP_LABELS[k], key="sweep_select")
-if st.button("Sweep über 5 feste Vehikel berechnen (dauert etwa 10 bis 30 Sekunden)", key="sweep_start"):
+if st.button(f"Sweep über {len(C.SWEEP_SEEDS)} feste Lauf-Seeds auf der Vergleichsinstanz berechnen", key="sweep_start"):
     st.session_state["sweep_done"] = st.session_state.get("sweep_done", set()) | {sweep_param}
 if sweep_param in st.session_state.get("sweep_done", set()):
     with st.spinner("Rechne den Sweep..."):
@@ -195,7 +195,8 @@ st.markdown("---")
 # --- Experiment 2: eigener Regler - Verdunstungsrate rho --------------------------------------------------------------------------------------
 
 st.subheader("🔬 Wie stark hängt die Tourqualität von der Verdunstungsrate ρ ab?")
-st.caption("Zu klein: altes Pheromon verschwindet nie, frühe Pfade dominieren dauerhaft. Zu groß: die Kolonie vergisst gute Pfade, bevor sie sich verstärken können.")
+st.caption("Zu klein: das gleichmäßige Start-Pheromon verblasst nur langsam, die Spuren setzen sich schwer durch. Zu groß: in der Theorie vergisst die Kolonie gute Pfade schnell - "
+           "im Experiment unten (30 Stopps) kaum messbar.")
 if st.button(f"Verdunstungsraten {C.RHO_VALUES[0]:.2f} bis {C.RHO_VALUES[-1]:.2f} vergleichen (dauert etwa 10 Sekunden)", key="rho_start"):
     st.session_state["rho_on"] = True
 if st.session_state.get("rho_on"):
@@ -212,15 +213,15 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Keine Pheromon-Obergrenze** | Ein früh gefundener, mittelmäßiger Pfad kann sich unbegrenzt verstärken - die ganze Kolonie legt sich vorzeitig darauf fest (Stagnation), ohne Mechanismus, das zu erkennen oder zu korrigieren. | Max-Min Ant System (τ_min/τ_max-Schranken) - separates Folgestück ([max-min-ant-system-demo](https://sebastianhanisch-max-min-ant-system-demo.streamlit.app/)) |
-| **Verdunstungsrate ρ ist gut gewählt** | Zu klein: altes Pheromon dominiert dauerhaft. Zu groß: gute Pfade verschwinden, bevor sie sich verstärken. | Muss von Hand eingestellt werden, wie bei jedem Regler dieser Linie |
+| **Keine einstellbaren Pheromon-Grenzen** | Ein früh gefundener, mittelmäßiger Pfad kann sich so stark verstärken, dass die Kolonie kaum noch andere Wege probiert (Stagnation). Die Demo misst das nicht und hat keinen Mechanismus dagegen. | Max-Min Ant System (τ_min/τ_max-Schranken) - separates Folgestück ([max-min-ant-system-demo](https://sebastianhanisch-max-min-ant-system-demo.streamlit.app/)) |
+| **Verdunstungsrate ρ ist gut gewählt** | Zu klein: das Start-Pheromon überdeckt die Spuren lange. Zu groß: die Spuren werden kurzlebig. | Muss von Hand eingestellt werden, wie bei jedem Regler dieser Linie |
 | **Einfache Pheromon-Initialisierung** | τ0=1 (konstant) statt der literaturüblichen NN-Tour-basierten Initialisierung ($\\tau_0 = m/L_{NN}$ für das Ant System mit $m$ Ameisen; $1/(n \\cdot L_{NN})$ ist die Wahl des Ant Colony System) - bewusste Vereinfachung. | Hier nicht umgesetzt, siehe README |
 | **Kein Distanz-basierter Suchraum-Vorteil bei sehr großen Instanzen** | Bei vielen Stopps wächst der Rechenaufwand pro Generation mit $O(\\text{Ameisen} \\times \\text{Stopps}^2)$ - keine Beschleunigungstechniken (Kandidatenlisten etc.) umgesetzt. | Hier nicht umgesetzt |
 """
 )
 st.caption(
     "Ant System ist der vierte und letzte unabhängige Kontrast-Ast von GA in dieser Linie. Der Fix-Nachfolger "
-    "[Max-Min Ant System](https://sebastianhanisch-max-min-ant-system-demo.streamlit.app/) (behebt die Stagnationsgefahr) ist als separates Stück gebaut."
+    "[Max-Min Ant System](https://sebastianhanisch-max-min-ant-system-demo.streamlit.app/) (setzt gegen die Stagnationsgefahr Pheromon-Grenzen) ist als separates Stück gebaut."
 )
 
 st.markdown("---")
