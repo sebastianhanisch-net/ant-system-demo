@@ -24,7 +24,7 @@ DEFAULT_RUN_SEED = 7               # Seed des Ant-System-Laufs selbst
 
 # --- Kopfexperiment: eigenständig gemessene Abweichung vom Brute-Force-Optimum (kein Cross-Repo-Zitat) --------------------------------------
 # Auf der kleinen Vergleichsinstanz (n=8, Seed 19 - wie nsga2-demo/nsga3-demo/moead-demo) ist Brute-Force lösbar
-# ((n-1)! = 5040 Touren). ACOs eigene Kennzahl ist der Abstand zum echten Optimum, nicht eine "Trefferquote im
+# (8 Stopps plus Depot: 8! = 40 320 Touren). ACOs eigene Kennzahl ist der Abstand zum echten Optimum, nicht eine "Trefferquote im
 # globalen Trichter" wie in der kontinuierlichen Teil-Linie (CMA-ES/DE/L-SHADE/PSO) - andere Vergleichsgröße, deshalb
 # hier kein Zitat aus jenen Demos.
 
